@@ -27,7 +27,7 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, ExternalLink, Instagram, Video, Eye, EyeOff } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { PageLoading } from "@/components/ui/loading";
+import { CardGridSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 
 interface SocialMediaPost {
@@ -200,12 +200,7 @@ export default function SocialMediaPage() {
     setEditingPost(null);
   };
 
-  if (isLoading)
-    return (
-      <div className="min-h-screen bg-[#f8fbff] p-6">
-        <PageLoading text="Memuat postingan..." />
-      </div>
-    );
+  if (isLoading) return <CardGridSkeleton cards={6} withImage={false} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">

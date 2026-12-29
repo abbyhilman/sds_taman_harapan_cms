@@ -540,6 +540,7 @@ function SppManagementTab() {
 
 export default function FinancialDashboardPage() {
   const [loading, setLoading] = useState(true);
+  const [monthsRange, setMonthsRange] = useState<'6' | '12' | '18'>('6');
   const [chartData, setChartData] = useState<ChartData[]>([]);
   const [summary, setSummary] = useState<ForecastSummary | null>(null);
   const [forecast, setForecast] = useState<ForecastItem[]>([]);
@@ -548,7 +549,7 @@ export default function FinancialDashboardPage() {
   const fetchForecast = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await apiFetch('/api/ai/forecast-cashflow?months=6&forecast=3');
+      const res = await apiFetch(`/api/ai/forecast-cashflow?months=${monthsRange}&forecast=3`);
       const data = await res.json();
       if (data.success) {
         setChartData(data.chart_data || []);
@@ -562,7 +563,7 @@ export default function FinancialDashboardPage() {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+  }, [monthsRange, toast]);
 
   useEffect(() => { fetchForecast(); }, [fetchForecast]);
 
@@ -616,12 +617,34 @@ export default function FinancialDashboardPage() {
 
             {/* ── Tab: Dashboard ── */}
             <TabsContent value="dashboard" className="space-y-6">
-              <div className="flex justify-end">
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                <Select value={monthsRange} onValueChange={(v) => setMonthsRange(v as '6' | '12' | '18')}>
+                  <SelectTrigger className="w-40 bg-white h-9">
+                    <SelectValue placeholder="Rentang bulan" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="6">6 bulan terakhir</SelectItem>
+                    <SelectItem value="12">12 bulan terakhir</SelectItem>
+                    <SelectItem value="18">18 bulan terakhir</SelectItem>
+                  </SelectContent>
+                </Select>
                 <Button onClick={fetchForecast} disabled={loading} variant="outline" size="sm">
                   {loading ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <RefreshCw className="w-4 h-4 mr-2" />}
                   Refresh Data
                 </Button>
               </div>
+
+              {!loading && summary && summary.months_analyzed === 0 && (
+                <div className="flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
+                  <AlertCircle className="h-5 w-5 shrink-0 mt-0.5 text-amber-600" />
+                  <div>
+                    <p className="font-semibold">Belum ada tagihan pada {monthsRange} bulan terakhir</p>
+                    <p className="mt-0.5 text-amber-700">
+                      Coba ubah rentang waktu ke <strong>12 bulan terakhir</strong> atau <strong>18 bulan terakhir</strong> untuk melihat data historis SPP.
+                    </p>
+                  </div>
+                </div>
+              )}
 
               {/* Summary Cards */}
               <motion.div className="grid gap-4 md:grid-cols-4" variants={staggerContainer}>

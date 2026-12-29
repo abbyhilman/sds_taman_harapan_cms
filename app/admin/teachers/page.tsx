@@ -59,7 +59,8 @@ import {
   X,
   BookOpen,
 } from "lucide-react";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
+import { SafeImage } from "@/components/ui/safe-image";
 import { staggerContainer, staggerItem, fadeInDown } from "@/components/ui/animated";
 
 const POSITIONS = [
@@ -403,12 +404,7 @@ export default function TeachersPage() {
     );
   };
 
-  if (teachersLoading)
-    return (
-      <div className="min-h-screen bg-[#f8fbff] p-6">
-        <PageLoading text="Memuat data guru..." />
-      </div>
-    );
+  if (teachersLoading) return <TablePageSkeleton stats={0} rows={6} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -469,10 +465,12 @@ export default function TeachersPage() {
                     <Label>Foto Guru</Label>
                     {formData.photo_url ? (
                       <div className="relative mt-2 flex items-center gap-4">
-                        <img
+                        <SafeImage
                           src={formData.photo_url}
                           alt="Preview"
-                          className="w-20 h-20 object-cover rounded-full border-2 border-cyan-200"
+                          wrapperClassName="w-20 h-20 rounded-full border-2 border-cyan-200 shrink-0"
+                          withOutline={false}
+                          fallbackIcon={<GraduationCap className="w-8 h-8 text-slate-400" />}
                         />
                         <Button
                           size="sm"
@@ -778,17 +776,12 @@ export default function TeachersPage() {
                     {filteredTeachers.map((teacher) => (
                       <TableRow key={teacher.id}>
                         <TableCell>
-                          {teacher.photo_url ? (
-                            <img
-                              src={teacher.photo_url}
-                              alt={teacher.full_name}
-                              className="w-10 h-10 rounded-full object-cover"
-                            />
-                          ) : (
-                            <div className="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center">
-                              <GraduationCap className="w-5 h-5 text-slate-400" />
-                            </div>
-                          )}
+                          <SafeImage
+                            src={teacher.photo_url}
+                            alt={teacher.full_name}
+                            wrapperClassName="w-10 h-10 rounded-full shrink-0"
+                            fallbackIcon={<GraduationCap className="w-5 h-5 text-slate-400" />}
+                          />
                         </TableCell>
                         <TableCell>
                           <div>

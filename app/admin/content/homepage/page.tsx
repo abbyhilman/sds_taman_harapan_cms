@@ -11,7 +11,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { X, Image as ImageIcon, Home } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { FormPageSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown } from '@/components/ui/animated';
 
 interface HomepageSettings {
@@ -74,7 +75,7 @@ export default function HomepagePage() {
     setLocalSettings({ ...localSettings, hero_images: localSettings.hero_images.filter((_, i) => i !== index) });
   };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat pengaturan beranda..." /></div>;
+  if (isLoading) return <FormPageSkeleton sections={2} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -101,8 +102,8 @@ export default function HomepagePage() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-4">
                 {localSettings?.hero_images.map((url, index) => (
                   <div key={index} className="relative group">
-                    <img src={url} alt={`Hero ${index + 1}`} className="w-full h-24 object-cover rounded-lg" />
-                    <button onClick={() => removeImage(index)} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
+                    <SafeImage src={url} alt={`Hero ${index + 1}`} wrapperClassName="w-full h-24 rounded-lg" fallbackText="Gagal dimuat" />
+                    <button onClick={() => removeImage(index)} aria-label={`Hapus foto hero ${index + 1}`} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
               </div>

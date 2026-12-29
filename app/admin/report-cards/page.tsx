@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { cn } from "@/lib/utils";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
 
 type Semester = "Ganjil" | "Genap";
 type ReportStatus = "draft" | "finalized" | "sent";
@@ -134,7 +134,7 @@ export default function ReportCardsPage() {
   const isInitialLoading = reportCardsQuery.isLoading && studentsQuery.isLoading;
 
   if (isInitialLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat raport digital..." /></div>;
+    return <TablePageSkeleton stats={3} rows={6} />;
   }
 
   return (

@@ -11,7 +11,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Plus, Pencil, Trash2, Upload, Image as ImageIcon, Camera } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { GalleryGridSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from '@/components/ui/animated';
 
 interface Photo {
@@ -124,7 +125,7 @@ export default function PhotosPage() {
 
   const resetForm = () => { setFormData({ image_url: '', caption: '', order_position: 0 }); setEditingPhoto(null); };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat galeri foto..." /></div>;
+  if (isLoading) return <GalleryGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -158,7 +159,7 @@ export default function PhotosPage() {
                     <Label>Gambar</Label>
                     {formData.image_url ? (
                       <div className="relative mt-2">
-                        <img src={formData.image_url} alt="Preview" className="w-full h-48 object-cover rounded-lg" />
+                        <SafeImage src={formData.image_url} alt="Preview" wrapperClassName="w-full h-48 rounded-lg" fallbackText="Gambar gagal dimuat" />
                         <Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, image_url: '' })}>Ganti</Button>
                       </div>
                     ) : (
@@ -201,8 +202,8 @@ export default function PhotosPage() {
               <motion.div key={photo.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow">
                   <div className="relative aspect-square">
-                    <img src={photo.image_url} alt={photo.caption || 'Gallery photo'} className="w-full h-full object-cover" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 hover:opacity-100 transition-opacity">
+                    <SafeImage src={photo.image_url} alt={photo.caption || 'Gallery photo'} wrapperClassName="w-full h-full" withOutline={false} fallbackText="Foto gagal dimuat" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-100 sm:opacity-0 sm:hover:opacity-100 transition-opacity">
                       <div className="absolute bottom-0 left-0 right-0 p-3 flex justify-between items-end">
                         <span className="text-white text-sm truncate flex-1">{photo.caption || 'Tanpa caption'}</span>
                         <div className="flex gap-1">

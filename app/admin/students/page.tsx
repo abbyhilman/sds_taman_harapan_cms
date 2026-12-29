@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, ChevronLeft, ChevronRight, FileDown, Loader2, MoreHorizontal, Pencil, Plus, Search, Trash2, UserRoundCheck, Users } from "lucide-react";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown } from "@/components/ui/animated";
 import {
   AlertDialog,
@@ -499,7 +499,7 @@ export default function StudentsPage() {
   const isInitialLoading = studentsQuery.isLoading && overviewQuery.isLoading;
 
   if (isInitialLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat data siswa..." /></div>;
+    return <TablePageSkeleton stats={4} rows={6} />;
   }
 
   return (

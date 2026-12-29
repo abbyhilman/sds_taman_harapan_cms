@@ -12,7 +12,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Plus, Trash2, X, GraduationCap, Image as ImageIcon } from 'lucide-react';
-import { PageLoading } from '@/components/ui/loading';
+import { FormPageSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown } from '@/components/ui/animated';
 
 interface LearningSection {
@@ -87,7 +88,7 @@ export default function LearningSectionPage() {
     setNewTag('');
   };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat data pembelajaran..." /></div>;
+  if (isLoading) return <FormPageSkeleton sections={3} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -127,8 +128,8 @@ export default function LearningSectionPage() {
               <div className="grid grid-cols-2 gap-4">
                 {formData.images.map((img, idx) => (
                   <div key={idx} className="relative group">
-                    <img src={img.image_url} alt={`Learning ${idx + 1}`} className="w-full h-32 object-cover rounded-lg" />
-                    <button onClick={() => setFormData((prev) => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }))} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
+                    <SafeImage src={img.image_url} alt={`Learning ${idx + 1}`} wrapperClassName="w-full h-32 rounded-lg" fallbackText="Gambar gagal dimuat" />
+                    <button onClick={() => setFormData((prev) => ({ ...prev, images: prev.images.filter((_, i) => i !== idx) }))} aria-label={`Hapus gambar ${idx + 1}`} className="absolute top-1 right-1 bg-red-500 text-white rounded-full p-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity"><X className="w-3 h-3" /></button>
                   </div>
                 ))}
               </div>

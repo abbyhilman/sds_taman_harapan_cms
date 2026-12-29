@@ -14,7 +14,8 @@ import { Badge } from "@/components/ui/badge";
 import { Plus, Pencil, Trash2, BookOpen, Image as ImageIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { PageLoading } from "@/components/ui/loading";
+import { CardGridSkeleton } from "@/components/ui/admin-skeletons";
+import { SafeImage } from "@/components/ui/safe-image";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 
 interface Program {
@@ -110,7 +111,7 @@ export default function ProgramsPage() {
 
   const resetForm = () => { setFormData({ name: "", description: "", icon_url: "", image_url: "", category: "academic", order_position: 0 }); setEditingProgram(null); };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat program unggulan..." /></div>;
+  if (isLoading) return <CardGridSkeleton cards={4} columns="sm:grid-cols-2 lg:grid-cols-4" />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -139,7 +140,7 @@ export default function ProgramsPage() {
                 <DialogTitle>{editingProgram ? "Edit Program" : "Tambah Program Baru"}</DialogTitle>
                 <DialogDescription>Isi detail program unggulan sekolah</DialogDescription>
               </DialogHeader>
-              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+              <div className="space-y-4 max-h-[60vh] overflow-y-auto overscroll-contain pr-2">
                 <div>
                   <Label>Nama Program</Label>
                   <Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Nama program..." className="mt-2" />
@@ -164,7 +165,7 @@ export default function ProgramsPage() {
                   <Label>Gambar Program</Label>
                   {formData.image_url ? (
                     <div className="relative mt-2">
-                      <img src={formData.image_url} alt="Preview" className="w-full h-32 object-cover rounded-lg" />
+                      <SafeImage src={formData.image_url} alt="Preview" wrapperClassName="w-full h-32 rounded-lg" fallbackText="Gambar gagal dimuat" />
                       <Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, image_url: "" })}>Ganti</Button>
                     </div>
                   ) : (
@@ -202,11 +203,13 @@ export default function ProgramsPage() {
               <motion.div key={program.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow h-full flex flex-col">
                   <div className="relative h-40 bg-slate-100">
-                    {program.image_url ? (
-                      <img src={program.image_url} alt={program.name} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center"><BookOpen className="h-12 w-12 text-slate-300" /></div>
-                    )}
+                    <SafeImage
+                      src={program.image_url}
+                      alt={program.name}
+                      wrapperClassName="w-full h-full"
+                      withOutline={false}
+                      fallbackIcon={<BookOpen className="h-12 w-12 text-slate-300" />}
+                    />
                     <Badge className="absolute top-2 right-2" variant="secondary">{categoryLabels[program.category] || program.category}</Badge>
                   </div>
                   <div className="p-4 flex-1 flex flex-col">

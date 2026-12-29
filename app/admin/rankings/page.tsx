@@ -4,7 +4,7 @@ import { useState, useMemo } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useQuery } from "@tanstack/react-query";
 import { Award, Loader2, Trophy, Medal, TrendingUp, Users, Search, X, FileDown, ChevronLeft, ChevronRight } from "lucide-react";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown } from "@/components/ui/animated";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -245,7 +245,7 @@ export default function RankingsPage() {
   };
 
   if (isInitialLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat ranking..." /></div>;
+    return <TablePageSkeleton stats={3} rows={6} />;
   }
 
   return (

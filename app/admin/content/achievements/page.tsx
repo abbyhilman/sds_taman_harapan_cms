@@ -13,7 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Pencil, Trash2, Award, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { CardGridSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from '@/components/ui/animated';
 
 interface Achievement { id: string; title: string; description: string; year: number; image_url: string; }
@@ -72,7 +73,7 @@ export default function AchievementsPage() {
   const handleEdit = (achievement: Achievement) => { setEditingAchievement(achievement); setFormData({ title: achievement.title, description: achievement.description, year: achievement.year, image_url: achievement.image_url }); setDialogOpen(true); };
   const resetForm = () => { setFormData({ title: '', description: '', year: currentYear, image_url: '' }); setEditingAchievement(null); };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat prestasi..." /></div>;
+  if (isLoading) return <CardGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -86,14 +87,14 @@ export default function AchievementsPage() {
             <DialogTrigger asChild><Button className="bg-slate-950 hover:bg-slate-800"><Plus className="mr-2 h-4 w-4" /> Tambah Prestasi</Button></DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader><DialogTitle>{editingAchievement ? 'Edit Prestasi' : 'Tambah Prestasi Baru'}</DialogTitle><DialogDescription>Isi detail prestasi siswa atau sekolah</DialogDescription></DialogHeader>
-              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+              <div className="space-y-4 max-h-[60vh] overflow-y-auto overscroll-contain pr-2">
                 <div><Label>Judul Prestasi</Label><Input value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="Judul prestasi..." className="mt-2" /></div>
                 <div><Label>Deskripsi</Label><Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Deskripsi prestasi..." className="mt-2" rows={3} /></div>
                 <div><Label>Tahun</Label><Input type="number" value={formData.year} onChange={(e) => setFormData({ ...formData, year: parseInt(e.target.value) || currentYear })} className="mt-2" /></div>
                 <div>
                   <Label>Gambar</Label>
                   {formData.image_url ? (
-                    <div className="relative mt-2"><img src={formData.image_url} alt="Preview" className="w-full h-32 object-cover rounded-lg" /><Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, image_url: '' })}>Ganti</Button></div>
+                    <div className="relative mt-2"><SafeImage src={formData.image_url} alt="Preview" wrapperClassName="w-full h-32 rounded-lg" fallbackText="Gambar gagal dimuat" /><Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, image_url: '' })}>Ganti</Button></div>
                   ) : (
                     <div className="mt-2">
                       <Label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer hover:bg-slate-50"><ImageIcon className="w-6 h-6 text-slate-400" /><span className="mt-1 text-xs text-slate-500">{uploading ? 'Mengunggah...' : 'Upload gambar'}</span></Label>
@@ -117,7 +118,13 @@ export default function AchievementsPage() {
               <motion.div key={achievement.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow h-full flex flex-col">
                   <div className="relative h-40 bg-slate-100">
-                    {achievement.image_url ? <img src={achievement.image_url} alt={achievement.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Award className="h-12 w-12 text-slate-300" /></div>}
+                    <SafeImage
+                      src={achievement.image_url}
+                      alt={achievement.title}
+                      wrapperClassName="w-full h-full"
+                      withOutline={false}
+                      fallbackIcon={<Award className="h-12 w-12 text-slate-300" />}
+                    />
                     <Badge className="absolute top-2 right-2 bg-amber-500">{achievement.year}</Badge>
                   </div>
                   <div className="p-4 flex-1 flex flex-col">

@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
-import { PageLoading } from "@/components/ui/loading";
+import { CardGridSkeleton } from "@/components/ui/admin-skeletons";
 import { apiFetch } from "@/lib/api-client";
 
 interface RaportTemplate {
@@ -121,7 +121,7 @@ export default function RaportTemplatesPage() {
   };
 
   if (isLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat template raport..." /></div>;
+    return <CardGridSkeleton cards={3} withImage={false} />;
   }
 
   return (
