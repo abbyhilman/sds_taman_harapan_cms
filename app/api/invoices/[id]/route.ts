@@ -1,16 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { WRITE_ROLES, requireAuth } from '@/lib/server-auth';
 
 // PATCH /api/invoices/[id]
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(request, WRITE_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const { id } = await params;
     const body = await request.json();
@@ -55,9 +54,13 @@ export async function PATCH(
 
 // DELETE /api/invoices/[id]
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(request, WRITE_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const { id } = await params;
     const { error } = await supabase.from('invoices').delete().eq('id', id);

@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { ALL_ROLES, WRITE_ROLES, requireAuth } from '@/lib/server-auth';
 
 // GET /api/invoices?student_id=...&status=...&page=1&limit=20
 export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ALL_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const { searchParams } = new URL(request.url);
     const studentId = searchParams.get('student_id');
@@ -39,6 +38,10 @@ export async function GET(request: NextRequest) {
 
 // POST /api/invoices
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth(request, WRITE_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const body = await request.json();
     const { student_id, amount, due_date, description, status_bayar } = body;

@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { ADMIN_ROLES, requireAuth } from '@/lib/server-auth';
 
 // GET /api/users — list all users with profiles
-export async function GET() {
+export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES);
+  if (!auth.ok) return auth.response;
+  const { supabaseAdmin } = auth;
+
   try {
     const { data: profiles, error } = await supabaseAdmin
       .from('profiles')
@@ -24,6 +23,10 @@ export async function GET() {
 
 // POST /api/users — create a new user via Supabase Admin API
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth(request, ADMIN_ROLES);
+  if (!auth.ok) return auth.response;
+  const { supabaseAdmin, role: callerRole } = auth;
+
   try {
     const body = await request.json();
     const { email, password, full_name, role } = body;
@@ -50,6 +53,13 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Role tidak valid.' },
         { status: 400 }
+      );
+    }
+
+    if (normalizedRole === 'super_admin' && callerRole !== 'super_admin') {
+      return NextResponse.json(
+        { error: 'Hanya super_admin yang dapat membuat akun super_admin.' },
+        { status: 403 }
       );
     }
 

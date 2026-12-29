@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 import { PageLoading } from "@/components/ui/loading";
+import { apiFetch } from "@/lib/api-client";
 
 interface RaportTemplate {
   id: string;
@@ -48,7 +49,7 @@ export default function RaportTemplatesPage() {
   const { data: templates = [], isLoading } = useQuery({
     queryKey: ["raport-templates"],
     queryFn: async () => {
-      const res = await fetch("/api/raport-templates");
+      const res = await apiFetch("/api/raport-templates");
       if (!res.ok) throw new Error("Gagal memuat template");
       const json = await res.json();
       return json.data as RaportTemplate[];
@@ -57,7 +58,7 @@ export default function RaportTemplatesPage() {
 
   const activateMutation = useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`/api/raport-templates/${id}/activate`, { method: "POST" });
+      const res = await apiFetch(`/api/raport-templates/${id}/activate`, { method: "POST" });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Gagal mengaktifkan template");
@@ -73,7 +74,7 @@ export default function RaportTemplatesPage() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`/api/raport-templates/${id}`, { method: "DELETE" });
+      const res = await apiFetch(`/api/raport-templates/${id}`, { method: "DELETE" });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Gagal menghapus template");
@@ -100,7 +101,7 @@ export default function RaportTemplatesPage() {
       formData.append("name", templateName.trim());
       formData.append("description", templateDesc.trim());
 
-      const res = await fetch("/api/raport-templates", { method: "POST", body: formData });
+      const res = await apiFetch("/api/raport-templates", { method: "POST", body: formData });
       if (!res.ok) {
         const err = await res.json();
         throw new Error(err.error || "Gagal upload template");

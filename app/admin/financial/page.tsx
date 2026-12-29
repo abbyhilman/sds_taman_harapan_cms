@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/lib/supabase';
+import { apiFetch } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import { staggerContainer, staggerItem, fadeInUp, fadeInDown } from '@/components/ui/animated';
 
@@ -208,7 +209,7 @@ function SppManagementTab() {
     queryFn: async () => {
       const params = new URLSearchParams({ limit: '100' });
       if (filterStatus !== 'all') params.set('status', filterStatus);
-      const res = await fetch(`/api/invoices?${params}`);
+      const res = await apiFetch(`/api/invoices?${params}`);
       const json = await res.json();
       if (!json.success) throw new Error(json.error);
       return (json.data ?? []) as Invoice[];
@@ -217,7 +218,7 @@ function SppManagementTab() {
 
   const createMutation = useMutation({
     mutationFn: async (form: InvoiceForm) => {
-      const res = await fetch('/api/invoices', {
+      const res = await apiFetch('/api/invoices', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -242,7 +243,7 @@ function SppManagementTab() {
 
   const updateMutation = useMutation({
     mutationFn: async ({ id, form }: { id: string; form: InvoiceForm }) => {
-      const res = await fetch(`/api/invoices/${id}`, {
+      const res = await apiFetch(`/api/invoices/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -267,7 +268,7 @@ function SppManagementTab() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: string) => {
-      const res = await fetch(`/api/invoices/${id}`, { method: 'DELETE' });
+      const res = await apiFetch(`/api/invoices/${id}`, { method: 'DELETE' });
       const json = await res.json();
       if (!json.success) throw new Error(json.error);
     },
@@ -547,7 +548,7 @@ export default function FinancialDashboardPage() {
   const fetchForecast = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await fetch('/api/ai/forecast-cashflow?months=6&forecast=3');
+      const res = await apiFetch('/api/ai/forecast-cashflow?months=6&forecast=3');
       const data = await res.json();
       if (data.success) {
         setChartData(data.chart_data || []);

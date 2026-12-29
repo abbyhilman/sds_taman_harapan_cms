@@ -1,18 +1,35 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
-
-const supabaseAdmin = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { ADMIN_ROLES, requireAuth } from '@/lib/server-auth';
 
 // PATCH /api/users/[id] — update user profile and optionally password
 export async function PATCH(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(request, ADMIN_ROLES);
+  if (!auth.ok) return auth.response;
+  const { supabaseAdmin, role: callerRole } = auth;
+
   try {
     const { id } = await params;
+
+    const { data: targetProfile } = await supabaseAdmin
+      .from('profiles')
+      .select('role')
+      .eq('id', id)
+      .maybeSingle();
+
+    if (!targetProfile) {
+      return NextResponse.json({ error: 'Pengguna tidak ditemukan.' }, { status: 404 });
+    }
+
+    if (targetProfile.role === 'super_admin' && callerRole !== 'super_admin') {
+      return NextResponse.json(
+        { error: 'Hanya super_admin yang dapat mengubah akun super_admin.' },
+        { status: 403 }
+      );
+    }
+
     const body = await request.json();
     const { full_name, role, is_active, password } = body;
 
@@ -22,6 +39,12 @@ export async function PATCH(
       const validRoles = ['super_admin', 'admin', 'editor', 'viewer'];
       if (!validRoles.includes(role)) {
         return NextResponse.json({ error: 'Role tidak valid.' }, { status: 400 });
+      }
+      if (role === 'super_admin' && callerRole !== 'super_admin') {
+        return NextResponse.json(
+          { error: 'Hanya super_admin yang dapat menetapkan role super_admin.' },
+          { status: 403 }
+        );
       }
       profileUpdates.role = role;
     }
@@ -71,11 +94,22 @@ export async function PATCH(
 
 // DELETE /api/users/[id] — delete user (cascades to profiles via FK)
 export async function DELETE(
-  _request: NextRequest,
+  request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(request, ['super_admin']);
+  if (!auth.ok) return auth.response;
+  const { supabaseAdmin, user: caller } = auth;
+
   try {
     const { id } = await params;
+
+    if (id === caller.id) {
+      return NextResponse.json(
+        { error: 'Tidak dapat menghapus akun Anda sendiri.' },
+        { status: 400 }
+      );
+    }
 
     const { error: adminError } = await supabaseAdmin.auth.admin.deleteUser(id);
     if (adminError) {

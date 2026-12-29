@@ -24,6 +24,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { apiFetch } from "@/lib/api-client";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 
 interface SchoolProfile {
@@ -72,7 +73,7 @@ export default function SchoolProfilePage() {
   const { data: profile, isLoading } = useQuery({
     queryKey: ['school-profile'],
     queryFn: async () => {
-      const res = await fetch('/api/school-profile');
+      const res = await apiFetch('/api/school-profile');
       const json = await res.json();
       if (!json.success) throw new Error(json.error);
       return json.data as SchoolProfile | null;
@@ -101,7 +102,7 @@ export default function SchoolProfilePage() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch('/api/school-profile', {
+      const res = await apiFetch('/api/school-profile', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
