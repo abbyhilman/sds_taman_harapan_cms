@@ -22,6 +22,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Skeleton } from "@/components/ui/skeleton";
+import { SafeImage } from "@/components/ui/safe-image";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
 import { apiFetch } from "@/lib/api-client";
@@ -284,8 +285,14 @@ export default function SchoolProfilePage() {
                     {form.logo_url ? (
                       <div className="shrink-0">
                         <div className="h-24 w-24 rounded-xl border border-slate-200 bg-white p-2 shadow-sm flex items-center justify-center">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={form.logo_url} alt="Logo Sekolah" className="h-full w-full object-contain" />
+                          <SafeImage
+                            src={form.logo_url}
+                            alt="Logo Sekolah"
+                            wrapperClassName="h-full w-full bg-white"
+                            className="object-contain"
+                            withOutline={false}
+                            fallbackIcon={<ImageIcon className="h-8 w-8 text-slate-300" />}
+                          />
                         </div>
                       </div>
                     ) : (

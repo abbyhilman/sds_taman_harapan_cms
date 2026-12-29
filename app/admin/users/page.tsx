@@ -17,7 +17,7 @@ import {
   UserX,
   Users,
 } from "lucide-react";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown } from "@/components/ui/animated";
 import {
   AlertDialog,
@@ -279,7 +279,7 @@ export default function UserManagementPage() {
   const activeUsers = users.filter((u) => u.is_active).length;
 
   if (usersQuery.isLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat data pengguna..." /></div>;
+    return <TablePageSkeleton stats={3} rows={5} />;
   }
 
   return (

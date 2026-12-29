@@ -10,7 +10,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Plus, Pencil, Trash2, Image as ImageIcon } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { GalleryGridSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from '@/components/ui/animated';
 
 interface Photo { id: string; image_url: string; title?: string; subtitle?: string; order_position: number; is_active?: boolean; }
@@ -87,7 +88,7 @@ export default function WelcomePhotosPage() {
 
   const resetForm = () => { setFormData({ image_url: '', title: '', subtitle: '', order_position: 0 }); setEditingPhoto(null); };
 
-  if (loading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat foto welcome..." /></div>;
+  if (loading) return <GalleryGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -108,7 +109,7 @@ export default function WelcomePhotosPage() {
                 <div>
                   <Label>{editingPhoto ? 'Ganti Foto (opsional)' : 'Upload Foto'}</Label>
                   <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, !!editingPhoto)} disabled={uploading} className="mt-2" />
-                  {formData.image_url && <img src={formData.image_url} alt="Preview" className="w-full h-32 object-cover rounded-lg mt-2" />}
+                  {formData.image_url && <SafeImage src={formData.image_url} alt="Preview" wrapperClassName="w-full h-32 rounded-lg mt-2" fallbackText="Gambar gagal dimuat" />}
                 </div>
                 <Button onClick={handleSubmit} className="w-full" disabled={!formData.image_url && !editingPhoto}>{editingPhoto ? 'Perbarui' : 'Tambah'} Foto</Button>
               </div>
@@ -126,8 +127,8 @@ export default function WelcomePhotosPage() {
               <motion.div key={photo.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow">
                   <div className="relative group">
-                    <img src={photo.image_url} alt={photo.title || 'Welcome photo'} className="w-full h-48 object-cover" />
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <SafeImage src={photo.image_url} alt={photo.title || 'Welcome photo'} wrapperClassName="w-full h-48" withOutline={false} fallbackText="Foto gagal dimuat" />
+                    <div className="absolute inset-0 bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button variant="secondary" size="sm" onClick={() => handleEdit(photo)}><Pencil className="w-4 h-4" /></Button>
                       <Button variant="secondary" size="sm" onClick={() => handleDelete(photo.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>
                     </div>

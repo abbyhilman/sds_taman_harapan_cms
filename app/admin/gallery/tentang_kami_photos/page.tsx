@@ -11,7 +11,8 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Pencil, Trash2, Image as ImageIcon, Eye, EyeOff } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { GalleryGridSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from '@/components/ui/animated';
 
 interface Photo { id: string; image_url: string; title?: string; caption?: string; order_position: number; is_active: boolean; }
@@ -99,7 +100,7 @@ export default function TentangKamiPhotosPage() {
 
   const resetForm = () => { setFormData({ image_url: '', title: '', caption: '', order_position: 0, is_active: true }); setEditingPhoto(null); };
 
-  if (loading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat foto tentang kami..." /></div>;
+  if (loading) return <GalleryGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -120,7 +121,7 @@ export default function TentangKamiPhotosPage() {
                 <div>
                   <Label>Upload Foto</Label>
                   <Input type="file" accept="image/*" onChange={(e) => handleImageUpload(e, !!editingPhoto)} disabled={uploading} className="mt-2" />
-                  {formData.image_url && <img src={formData.image_url} alt="Preview" className="w-full h-32 object-cover rounded-lg mt-2" />}
+                  {formData.image_url && <SafeImage src={formData.image_url} alt="Preview" wrapperClassName="w-full h-32 rounded-lg mt-2" fallbackText="Gambar gagal dimuat" />}
                 </div>
                 <Button onClick={handleSubmit} className="w-full" disabled={!formData.image_url && !editingPhoto}>{editingPhoto ? 'Perbarui' : 'Tambah'} Foto</Button>
               </div>
@@ -138,9 +139,9 @@ export default function TentangKamiPhotosPage() {
               <motion.div key={photo.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow">
                   <div className="relative group">
-                    <img src={photo.image_url} alt={photo.title || 'Tentang Kami Photo'} className={`w-full h-48 object-cover ${!photo.is_active ? 'opacity-50 grayscale' : ''}`} />
+                    <SafeImage src={photo.image_url} alt={photo.title || 'Tentang Kami Photo'} wrapperClassName="w-full h-48" withOutline={false} className={!photo.is_active ? 'opacity-50 grayscale' : undefined} fallbackText="Foto gagal dimuat" />
                     {!photo.is_active && <Badge className="absolute top-2 left-2 bg-slate-500">Nonaktif</Badge>}
-                    <div className="absolute inset-0 bg-black/60 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
+                    <div className="absolute inset-0 bg-black/60 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
                       <Button variant="secondary" size="sm" onClick={() => handleEdit(photo)}><Pencil className="w-4 h-4" /></Button>
                       <Button variant="secondary" size="sm" onClick={() => handleToggleActive(photo)}>{photo.is_active ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}</Button>
                       <Button variant="secondary" size="sm" onClick={() => handleDelete(photo.id)}><Trash2 className="w-4 h-4 text-red-500" /></Button>

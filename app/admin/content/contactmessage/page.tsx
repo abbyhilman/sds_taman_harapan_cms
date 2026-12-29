@@ -8,7 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
-import { PageLoading } from "@/components/ui/loading";
+import { CardGridSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 import Mailto from "@/components/ui/Mailto";
 
@@ -47,7 +47,7 @@ export default function ContactMessagesPage() {
     onError: (error: Error) => toast({ title: "Error", description: error.message, variant: "destructive" }),
   });
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat pesan..." /></div>;
+  if (isLoading) return <CardGridSkeleton cards={4} columns="sm:grid-cols-2" withImage={false} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">

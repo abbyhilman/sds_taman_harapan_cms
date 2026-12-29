@@ -4,7 +4,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, CalendarDays, Database, Loader2, MoreHorizontal, Pencil, Plus, Sparkles, Trash2, Users } from "lucide-react";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown } from "@/components/ui/animated";
 import {
   AlertDialog,
@@ -447,7 +447,7 @@ export default function MasterDataPage() {
   const isInitialLoading = academicYearsQuery.isLoading && subjectsQuery.isLoading && extracurricularsQuery.isLoading;
 
   if (isInitialLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat master data..." /></div>;
+    return <TablePageSkeleton stats={0} rows={6} />;
   }
 
   return (

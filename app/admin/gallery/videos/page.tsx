@@ -13,7 +13,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Pencil, Trash2, Video as VideoIcon, Play } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { CardGridSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from '@/components/ui/animated';
 
 interface Video {
@@ -128,7 +129,7 @@ export default function VideosPage() {
     return match ? `https://img.youtube.com/vi/${match[1]}/hqdefault.jpg` : '';
   };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat galeri video..." /></div>;
+  if (isLoading) return <CardGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -200,12 +201,14 @@ export default function VideosPage() {
               <motion.div key={video.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow">
                   <div className="relative aspect-video bg-slate-100">
-                    {video.thumbnail_url || video.embed_url ? (
-                      <img src={video.thumbnail_url || getYouTubeThumbnail(video.embed_url)} alt={video.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center"><VideoIcon className="h-12 w-12 text-slate-300" /></div>
-                    )}
-                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-0 hover:opacity-100 transition-opacity">
+                    <SafeImage
+                      src={video.thumbnail_url || getYouTubeThumbnail(video.embed_url)}
+                      alt={video.title}
+                      wrapperClassName="w-full h-full"
+                      withOutline={false}
+                      fallbackIcon={<VideoIcon className="h-12 w-12 text-slate-300" />}
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center bg-black/30 opacity-100 sm:opacity-0 sm:hover:opacity-100 transition-opacity">
                       <div className="h-14 w-14 rounded-full bg-white/90 flex items-center justify-center"><Play className="h-6 w-6 text-slate-900 ml-1" /></div>
                     </div>
                   </div>

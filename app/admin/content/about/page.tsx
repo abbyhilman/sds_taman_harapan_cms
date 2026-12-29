@@ -9,7 +9,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Info } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { FormPageSkeleton } from '@/components/ui/admin-skeletons';
 import { staggerContainer, staggerItem, fadeInDown } from '@/components/ui/animated';
 
 interface AboutUs { id: string; vision: string; mission: string; description: string; }
@@ -35,7 +35,7 @@ export default function AboutPage() {
     onError: (error: Error) => toast({ title: 'Error', description: error.message, variant: 'destructive' }),
   });
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat data tentang kami..." /></div>;
+  if (isLoading) return <FormPageSkeleton sections={2} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">

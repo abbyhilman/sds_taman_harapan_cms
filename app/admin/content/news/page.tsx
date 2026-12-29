@@ -13,7 +13,8 @@ import { Badge } from '@/components/ui/badge';
 import { Plus, Pencil, Trash2, Newspaper, Image as ImageIcon, Calendar } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { CardGridSkeleton } from '@/components/ui/admin-skeletons';
+import { SafeImage } from '@/components/ui/safe-image';
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from '@/components/ui/animated';
 import { format } from 'date-fns';
 
@@ -72,7 +73,7 @@ export default function NewsPage() {
   const handleEdit = (newsItem: News) => { setEditingNews(newsItem); setFormData({ title: newsItem.title, content: newsItem.content, thumbnail_url: newsItem.thumbnail_url, published_date: newsItem.published_date, author: newsItem.author }); setDialogOpen(true); };
   const resetForm = () => { setFormData({ title: '', content: '', thumbnail_url: '', published_date: format(new Date(), 'yyyy-MM-dd'), author: '' }); setEditingNews(null); };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat berita..." /></div>;
+  if (isLoading) return <CardGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -86,7 +87,7 @@ export default function NewsPage() {
             <DialogTrigger asChild><Button className="bg-slate-950 hover:bg-slate-800"><Plus className="mr-2 h-4 w-4" /> Tambah Berita</Button></DialogTrigger>
             <DialogContent className="max-w-2xl">
               <DialogHeader><DialogTitle>{editingNews ? 'Edit Berita' : 'Tambah Berita Baru'}</DialogTitle><DialogDescription>Isi detail berita atau artikel</DialogDescription></DialogHeader>
-              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+              <div className="space-y-4 max-h-[60vh] overflow-y-auto overscroll-contain pr-2">
                 <div><Label>Judul</Label><Input value={formData.title} onChange={(e) => setFormData({ ...formData, title: e.target.value })} placeholder="Judul berita..." className="mt-2" /></div>
                 <div><Label>Konten</Label><Textarea value={formData.content} onChange={(e) => setFormData({ ...formData, content: e.target.value })} placeholder="Isi berita..." className="mt-2" rows={6} /></div>
                 <div className="grid grid-cols-2 gap-4">
@@ -96,7 +97,7 @@ export default function NewsPage() {
                 <div>
                   <Label>Thumbnail</Label>
                   {formData.thumbnail_url ? (
-                    <div className="relative mt-2"><img src={formData.thumbnail_url} alt="Preview" className="w-full h-32 object-cover rounded-lg" /><Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, thumbnail_url: '' })}>Ganti</Button></div>
+                    <div className="relative mt-2"><SafeImage src={formData.thumbnail_url} alt="Preview" wrapperClassName="w-full h-32 rounded-lg" fallbackText="Gambar gagal dimuat" /><Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, thumbnail_url: '' })}>Ganti</Button></div>
                   ) : (
                     <div className="mt-2">
                       <Label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer hover:bg-slate-50"><ImageIcon className="w-6 h-6 text-slate-400" /><span className="mt-1 text-xs text-slate-500">{uploading ? 'Mengunggah...' : 'Upload thumbnail'}</span></Label>
@@ -120,7 +121,13 @@ export default function NewsPage() {
               <motion.div key={item.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow h-full flex flex-col">
                   <div className="relative h-40 bg-slate-100">
-                    {item.thumbnail_url ? <img src={item.thumbnail_url} alt={item.title} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Newspaper className="h-12 w-12 text-slate-300" /></div>}
+                    <SafeImage
+                      src={item.thumbnail_url}
+                      alt={item.title}
+                      wrapperClassName="w-full h-full"
+                      withOutline={false}
+                      fallbackIcon={<Newspaper className="h-12 w-12 text-slate-300" />}
+                    />
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
                     <div className="flex items-center gap-2 text-xs text-muted-foreground mb-2"><Calendar className="h-3 w-3" />{format(new Date(item.published_date), 'dd MMM yyyy')}{item.author && <Badge variant="secondary" className="text-xs">{item.author}</Badge>}</div>

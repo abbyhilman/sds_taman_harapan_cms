@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, XAxis, YAxis } from "recharts";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, BarChart3, CheckCircle2, ClipboardList, ExternalLink, FilePlus2, Loader2, Search, ShieldCheck, Trash2, UserPlus, Users } from "lucide-react";
-import { PageLoading } from "@/components/ui/loading";
+import { TablePageSkeleton } from "@/components/ui/admin-skeletons";
 import { staggerContainer, staggerItem, fadeInDown } from "@/components/ui/animated";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
@@ -414,7 +414,7 @@ export default function PPDBSettingsCMS() {
   };
 
   if (isSettingsLoading || isRegistrationsLoading) {
-    return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat data PPDB..." /></div>;
+    return <TablePageSkeleton stats={4} rows={6} />;
   }
 
   return (

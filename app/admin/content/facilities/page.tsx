@@ -12,7 +12,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Plus, Pencil, Trash2, Building2, Image as ImageIcon } from "lucide-react";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
-import { PageLoading } from "@/components/ui/loading";
+import { CardGridSkeleton } from "@/components/ui/admin-skeletons";
+import { SafeImage } from "@/components/ui/safe-image";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 
 interface Facility { id: string; name: string; description: string; image_url: string; icon: string; order_position: number; }
@@ -70,7 +71,7 @@ export default function FacilitiesPage() {
   const handleEdit = (facility: Facility) => { setEditingFacility(facility); setFormData({ name: facility.name, description: facility.description, image_url: facility.image_url, icon: facility.icon, order_position: facility.order_position }); setDialogOpen(true); };
   const resetForm = () => { setFormData({ name: "", description: "", image_url: "", icon: "", order_position: 0 }); setEditingFacility(null); };
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat fasilitas..." /></div>;
+  if (isLoading) return <CardGridSkeleton />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
@@ -84,13 +85,13 @@ export default function FacilitiesPage() {
             <DialogTrigger asChild><Button className="bg-slate-950 hover:bg-slate-800"><Plus className="mr-2 h-4 w-4" /> Tambah Fasilitas</Button></DialogTrigger>
             <DialogContent className="max-w-lg">
               <DialogHeader><DialogTitle>{editingFacility ? "Edit Fasilitas" : "Tambah Fasilitas Baru"}</DialogTitle><DialogDescription>Isi detail fasilitas sekolah</DialogDescription></DialogHeader>
-              <div className="space-y-4 max-h-[60vh] overflow-y-auto pr-2">
+              <div className="space-y-4 max-h-[60vh] overflow-y-auto overscroll-contain pr-2">
                 <div><Label>Nama Fasilitas</Label><Input value={formData.name} onChange={(e) => setFormData({ ...formData, name: e.target.value })} placeholder="Nama fasilitas..." className="mt-2" /></div>
                 <div><Label>Deskripsi</Label><Textarea value={formData.description} onChange={(e) => setFormData({ ...formData, description: e.target.value })} placeholder="Deskripsi fasilitas..." className="mt-2" rows={3} /></div>
                 <div>
                   <Label>Gambar</Label>
                   {formData.image_url ? (
-                    <div className="relative mt-2"><img src={formData.image_url} alt="Preview" className="w-full h-32 object-cover rounded-lg" /><Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, image_url: "" })}>Ganti</Button></div>
+                    <div className="relative mt-2"><SafeImage src={formData.image_url} alt="Preview" wrapperClassName="w-full h-32 rounded-lg" fallbackText="Gambar gagal dimuat" /><Button size="sm" variant="secondary" className="absolute bottom-2 right-2" onClick={() => setFormData({ ...formData, image_url: "" })}>Ganti</Button></div>
                   ) : (
                     <div className="mt-2">
                       <Label htmlFor="image-upload" className="flex flex-col items-center justify-center w-full h-24 border-2 border-dashed rounded-lg cursor-pointer hover:bg-slate-50"><ImageIcon className="w-6 h-6 text-slate-400" /><span className="mt-1 text-xs text-slate-500">{uploading ? "Mengunggah..." : "Upload gambar"}</span></Label>
@@ -115,7 +116,13 @@ export default function FacilitiesPage() {
               <motion.div key={facility.id} variants={staggerItem} whileHover={{ y: -4 }}>
                 <Card className="overflow-hidden border-0 shadow-md hover:shadow-xl transition-shadow h-full flex flex-col">
                   <div className="relative h-40 bg-slate-100">
-                    {facility.image_url ? <img src={facility.image_url} alt={facility.name} className="w-full h-full object-cover" /> : <div className="w-full h-full flex items-center justify-center"><Building2 className="h-12 w-12 text-slate-300" /></div>}
+                    <SafeImage
+                      src={facility.image_url}
+                      alt={facility.name}
+                      wrapperClassName="w-full h-full"
+                      withOutline={false}
+                      fallbackIcon={<Building2 className="h-12 w-12 text-slate-300" />}
+                    />
                   </div>
                   <div className="p-4 flex-1 flex flex-col">
                     <h3 className="font-semibold">{facility.name}</h3>

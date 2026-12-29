@@ -11,7 +11,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Phone } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useToast } from '@/hooks/use-toast';
-import { PageLoading } from '@/components/ui/loading';
+import { FormPageSkeleton } from '@/components/ui/admin-skeletons';
 import { staggerContainer, staggerItem, fadeInDown } from '@/components/ui/animated';
 
 interface ContactInfo {
@@ -59,7 +59,7 @@ export default function ContactInfoCMS() {
     onError: (error: Error) => toast({ title: 'Error', description: error.message, variant: 'destructive' }),
   });
 
-  if (isLoading) return <div className="min-h-screen bg-[#f8fbff] p-6"><PageLoading text="Memuat informasi kontak..." /></div>;
+  if (isLoading) return <FormPageSkeleton sections={4} />;
 
   return (
     <div className="min-h-screen bg-[#f8fbff] p-4 sm:p-6 lg:p-8">
