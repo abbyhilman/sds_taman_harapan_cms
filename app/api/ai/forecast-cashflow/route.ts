@@ -1,12 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
+import { ALL_ROLES, requireAuth } from '@/lib/server-auth';
 
 export const dynamic = 'force-dynamic';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 // Simple Moving Average forecasting
 function simpleMovingAverage(data: number[], periods: number): number {
@@ -47,6 +42,10 @@ function forecastNextMonths(historicalRates: number[], months: number = 3): numb
 }
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ALL_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const { searchParams } = new URL(request.url);
     const months = parseInt(searchParams.get('months') || '6');

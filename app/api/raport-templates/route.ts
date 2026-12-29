@@ -1,13 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createClient } from '@supabase/supabase-js';
 import { PDFDocument } from 'pdf-lib';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { ALL_ROLES, WRITE_ROLES, requireAuth } from '@/lib/server-auth';
 
 export async function GET(request: NextRequest) {
+  const auth = await requireAuth(request, ALL_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const statusFilter = request.nextUrl.searchParams.get('status');
 
@@ -35,6 +34,10 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await requireAuth(request, WRITE_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const formData = await request.formData();
     const file = formData.get('file') as File | null;

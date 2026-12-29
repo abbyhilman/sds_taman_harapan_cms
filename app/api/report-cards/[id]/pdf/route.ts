@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import { createClient } from '@supabase/supabase-js';
+import { ALL_ROLES, requireAuth } from '@/lib/server-auth';
 import {
   DEFAULT_PAGE_CONFIG,
   DEFAULT_FIELD_POSITIONS,
@@ -12,17 +12,14 @@ import {
 import { renderRaportPDF, type RaportRenderData, type SubjectGrade } from '@/lib/raport-pdf-renderer';
 import { normalizeSemester } from '@/lib/semester-utils';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
-
-
 export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(request, ALL_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const { id: reportCardId } = await params;
     const isDownload = request.nextUrl.searchParams.get('download') === 'true';

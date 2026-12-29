@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useCallback, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { ArrowLeft, Save, Eye, Loader2, Plus, Trash2, FileText } from "lucide-react";
@@ -25,6 +25,7 @@ import {
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { useToast } from "@/hooks/use-toast";
 import { cn } from "@/lib/utils";
+import { apiFetch } from "@/lib/api-client";
 import type { PageConfig, FieldPositions, FieldPosition } from "@/lib/raport-pdf-config";
 
 const PAGE_ROLES = [
@@ -127,11 +128,44 @@ export default function ConfigureTemplatePage() {
   const [pageConfig, setPageConfig] = useState<PageConfig | null>(null);
   const [fieldPositions, setFieldPositions] = useState<FieldPositions | null>(null);
   const [previewKey, setPreviewKey] = useState(0);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!templateId) return;
+    let active = true;
+    let objectUrl: string | null = null;
+    setPreviewError(null);
+
+    const loadPreview = async () => {
+      try {
+        const res = await apiFetch(`/api/raport-templates/${templateId}/preview`);
+        if (!res.ok) {
+          throw new Error("Gagal memuat pratinjau template");
+        }
+        const blob = await res.blob();
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setPreviewUrl(objectUrl);
+      } catch (err) {
+        if (!active) return;
+        setPreviewUrl(null);
+        setPreviewError(err instanceof Error ? err.message : "Gagal memuat pratinjau");
+      }
+    };
+
+    loadPreview();
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [templateId, previewKey]);
 
   const { data: template, isLoading } = useQuery({
     queryKey: ["raport-template", templateId],
     queryFn: async () => {
-      const res = await fetch(`/api/raport-templates/${templateId}`);
+      const res = await apiFetch(`/api/raport-templates/${templateId}`);
       if (!res.ok) throw new Error("Gagal memuat template");
       return res.json();
     },
@@ -151,7 +185,7 @@ export default function ConfigureTemplatePage() {
 
   const saveMutation = useMutation({
     mutationFn: async () => {
-      const res = await fetch(`/api/raport-templates/${templateId}`, {
+      const res = await apiFetch(`/api/raport-templates/${templateId}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ page_config: pageConfig, field_positions: fieldPositions }),
@@ -260,9 +294,22 @@ export default function ConfigureTemplatePage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => {
+            onClick={async () => {
               setPreviewKey((k) => k + 1);
-              window.open(`/api/raport-templates/${templateId}/preview`, "_blank");
+              try {
+                const res = await apiFetch(`/api/raport-templates/${templateId}/preview`);
+                if (!res.ok) throw new Error("Gagal memuat preview PDF");
+                const blob = await res.blob();
+                const url = URL.createObjectURL(blob);
+                window.open(url, "_blank");
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+              } catch (err) {
+                toast({
+                  title: "Gagal Preview",
+                  description: err instanceof Error ? err.message : "Terjadi kesalahan",
+                  variant: "destructive",
+                });
+              }
             }}
           >
             <Eye className="h-4 w-4 mr-1" /> Test Generate
@@ -337,13 +384,19 @@ export default function ConfigureTemplatePage() {
         </div>
 
         {/* Center - PDF Preview */}
-        <div className="flex-1 bg-slate-100 overflow-hidden">
-          <iframe
-            key={previewKey}
-            src={`/api/raport-templates/${templateId}/preview`}
-            className="w-full h-full border-0"
-            title="PDF Preview"
-          />
+        <div className="flex-1 bg-slate-100 overflow-hidden flex items-center justify-center">
+          {previewError ? (
+            <p className="text-sm text-rose-600">{previewError}</p>
+          ) : previewUrl ? (
+            <iframe
+              key={previewKey}
+              src={previewUrl}
+              className="w-full h-full border-0"
+              title="PDF Preview"
+            />
+          ) : (
+            <Loader2 className="h-6 w-6 animate-spin text-slate-400" />
+          )}
         </div>
 
         {/* Right Panel - Field Mapping */}

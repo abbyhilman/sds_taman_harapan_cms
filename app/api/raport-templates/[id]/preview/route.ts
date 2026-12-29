@@ -1,18 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import fs from 'fs';
 import path from 'path';
-import { createClient } from '@supabase/supabase-js';
+import { ALL_ROLES, requireAuth } from '@/lib/server-auth';
 import {
   DEFAULT_PAGE_CONFIG,
   DEFAULT_FIELD_POSITIONS,
   getGradePageIndex,
 } from '@/lib/raport-pdf-config';
 import { renderRaportPDF, type RaportRenderData } from '@/lib/raport-pdf-renderer';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 const DUMMY_DATA: RaportRenderData = {
   student_name: 'Ahmad Test Siswa',
@@ -55,6 +50,10 @@ export async function GET(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const auth = await requireAuth(request, ALL_ROLES);
+  if (!auth.ok) return auth.response;
+  const supabase = auth.supabaseAdmin;
+
   try {
     const { id: templateId } = await params;
 

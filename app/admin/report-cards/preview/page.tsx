@@ -8,6 +8,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/lib/supabase";
+import { apiFetch } from "@/lib/api-client";
 import { PageLoading } from "@/components/ui/loading";
 import { useToast } from "@/hooks/use-toast";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -140,6 +141,41 @@ export default function ReportCardPreviewPage() {
   const [savingAi, setSavingAi] = useState(false);
   const [pdfKey, setPdfKey] = useState(0);
   const [iframeLoaded, setIframeLoaded] = useState(false);
+  const [pdfUrl, setPdfUrl] = useState<string | null>(null);
+  const [pdfError, setPdfError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!reportCardId) return;
+    let active = true;
+    let objectUrl: string | null = null;
+    setIframeLoaded(false);
+    setPdfError(null);
+
+    const loadPdf = async () => {
+      try {
+        const res = await apiFetch(`/api/report-cards/${reportCardId}/pdf?key=${pdfKey}`);
+        if (!res.ok) {
+          throw new Error("Gagal memuat pratinjau rapor");
+        }
+        const blob = await res.blob();
+        if (!active) return;
+        objectUrl = URL.createObjectURL(blob);
+        setPdfUrl(objectUrl);
+      } catch (err) {
+        if (!active) return;
+        setPdfUrl(null);
+        setPdfError(err instanceof Error ? err.message : "Gagal memuat pratinjau rapor");
+        setIframeLoaded(true);
+      }
+    };
+
+    loadPdf();
+
+    return () => {
+      active = false;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+    };
+  }, [reportCardId, pdfKey]);
 
   const [finalizeDialogOpen, setFinalizeDialogOpen] = useState(false);
   const [finalizeLoading, setFinalizeLoading] = useState(false);
@@ -360,9 +396,31 @@ export default function ReportCardPreviewPage() {
     );
   }
 
-  // Open the PDF generator directly in a new tab
-  const handleDownloadPDF = () => {
-    window.open(`/api/report-cards/${reportCardId}/pdf?download=true`, '_blank');
+  // Download the PDF via authenticated fetch
+  const handleDownloadPDF = async () => {
+    try {
+      const res = await apiFetch(`/api/report-cards/${reportCardId}/pdf?download=true`);
+      if (!res.ok) {
+        const err = await res.json().catch(() => null);
+        throw new Error(err?.error || "Gagal mengunduh PDF");
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      const safeName = student?.full_name ? student.full_name.replace(/[^a-zA-Z0-9]/g, "_") : "siswa";
+      a.download = `raport_${safeName}_${student?.nisn || ""}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60000);
+    } catch (error: any) {
+      toast({
+        title: "Gagal Mengunduh PDF",
+        description: error?.message || "Terjadi kesalahan",
+        variant: "destructive",
+      });
+    }
   };
 
   // Triggers/re-triggers backend AI generation
@@ -373,7 +431,7 @@ export default function ReportCardPreviewPage() {
     }
     setAiLoading(true);
     try {
-      const res = await fetch(`/api/report-cards/${reportCardId}/analyze`, { method: "POST" });
+      const res = await apiFetch(`/api/report-cards/${reportCardId}/analyze`, { method: "POST" });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Gagal melakukan analisa AI");
       setAiAppreciation(data.ai_report.appreciation || "");
@@ -517,12 +575,18 @@ export default function ReportCardPreviewPage() {
                 <p className="text-xs text-slate-400">Harap tunggu, PDF sedang di-render.</p>
               </div>
             )}
-            <iframe
-              src={`/api/report-cards/${reportCardId}/pdf?key=${pdfKey}`}
-              className={cn("w-full flex-1 border-0 transition-opacity duration-500", iframeLoaded ? "opacity-100" : "opacity-0")}
-              title={`Raport ${student?.full_name || 'Siswa'}`}
-              onLoad={() => setIframeLoaded(true)}
-            />
+            {pdfError ? (
+              <div className="flex flex-1 items-center justify-center p-6 text-sm text-rose-600">
+                {pdfError}
+              </div>
+            ) : pdfUrl ? (
+              <iframe
+                src={pdfUrl}
+                className={cn("w-full flex-1 border-0 transition-opacity duration-500", iframeLoaded ? "opacity-100" : "opacity-0")}
+                title={`Raport ${student?.full_name || 'Siswa'}`}
+                onLoad={() => setIframeLoaded(true)}
+              />
+            ) : null}
           </div>
 
           {/* Right Column: AI Analysis & Quick Stats (1/3 width on desktop) */}

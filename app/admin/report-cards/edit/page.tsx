@@ -17,6 +17,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { supabase } from "@/lib/supabase";
+import { apiFetch } from "@/lib/api-client";
 import { cn } from "@/lib/utils";
 import { staggerContainer, staggerItem, fadeInDown, fadeInUp } from "@/components/ui/animated";
 import { KEPRIBADIAN_OPTIONS } from "@/lib/semester-utils";
@@ -149,7 +150,7 @@ export default function EditReportCardPage() {
         setAiProcessing(true);
         setAiMsg("Nilai disimpan. Menjalankan analisa AI...");
         try {
-          const res = await fetch(`/api/report-cards/${reportCardId}/analyze`, { method: "POST" });
+          const res = await apiFetch(`/api/report-cards/${reportCardId}/analyze`, { method: "POST" });
           const data = await res.json();
           if (res.ok && data.ai_report) {
             setAiMsg("Menyimpan catatan AI...");

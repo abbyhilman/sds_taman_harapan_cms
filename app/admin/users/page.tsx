@@ -66,7 +66,14 @@ import {
 } from "@/components/ui/table";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth, UserRole } from "@/contexts/AuthContext";
+import { getAuthHeaders } from "@/lib/api-client";
 import axios from "axios";
+
+const getAxiosConfig = async () => {
+  const headers = await getAuthHeaders();
+  const auth = headers.get("Authorization");
+  return auth ? { headers: { Authorization: auth } } : {};
+};
 
 interface Profile {
   id: string;
@@ -145,7 +152,7 @@ export default function UserManagementPage() {
   const usersQuery = useQuery({
     queryKey: ["users"],
     queryFn: async () => {
-      const res = await axios.get("/api/users");
+      const res = await axios.get("/api/users", await getAxiosConfig());
       if (!Array.isArray(res.data.data)) {
         throw new Error("Format data pengguna tidak valid.");
       }
@@ -164,7 +171,7 @@ export default function UserManagementPage() {
         password: createForm.password,
         full_name: createForm.full_name.trim(),
         role: createForm.role,
-      });
+      }, await getAxiosConfig());
       return res.data;
     },
     onSuccess: (result) => {
@@ -204,7 +211,7 @@ export default function UserManagementPage() {
         payload.password = editForm.password;
       }
 
-      const res = await axios.patch(`/api/users/${editingUser.id}`, payload);
+      const res = await axios.patch(`/api/users/${editingUser.id}`, payload, await getAxiosConfig());
       return res.data;
     },
     onSuccess: () => {
@@ -223,7 +230,7 @@ export default function UserManagementPage() {
 
   const deleteUser = useMutation({
     mutationFn: async (user: Profile) => {
-      await axios.delete(`/api/users/${user.id}`);
+      await axios.delete(`/api/users/${user.id}`, await getAxiosConfig());
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["users"] });
