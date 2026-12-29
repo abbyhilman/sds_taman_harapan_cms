@@ -647,20 +647,20 @@ export default function FinancialDashboardPage() {
               )}
 
               {/* Summary Cards */}
-              <motion.div className="grid gap-4 md:grid-cols-4" variants={staggerContainer}>
+              <motion.div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" variants={staggerContainer}>
                 {statCards.map((card) => (
-                  <motion.div key={card.label} variants={staggerItem} whileHover={{ y: -2 }}>
-                    <Card className="hover:shadow-md transition-shadow">
-                      <CardContent className="pt-6">
-                        <div className="flex items-center gap-3">
-                          <div className={cn('p-2 rounded-full', card.color)}>
-                            <card.icon className="w-5 h-5" />
+                  <motion.div key={card.label} variants={staggerItem} whileHover={{ y: -2 }} className="min-w-0">
+                    <Card className="h-full hover:shadow-md transition-shadow">
+                      <CardContent className="flex h-full items-center p-5">
+                        <div className="flex min-w-0 items-center gap-3">
+                          <div className={cn('shrink-0 rounded-full p-2', card.color)}>
+                            <card.icon className="h-5 w-5" />
                           </div>
-                          <div>
-                            <p className="text-sm text-muted-foreground">{card.label}</p>
+                          <div className="min-w-0 flex-1">
+                            <p className="text-xs font-medium text-muted-foreground leading-tight">{card.label}</p>
                             {loading
-                              ? <Skeleton className="h-7 w-24" />
-                              : <p className={cn('text-xl font-bold', card.valueColor)}>{card.value}</p>
+                              ? <Skeleton className="mt-1 h-7 w-24" />
+                              : <p className={cn('text-lg font-bold tracking-tight tabular-nums whitespace-nowrap', card.valueColor)}>{card.value}</p>
                             }
                           </div>
                         </div>
